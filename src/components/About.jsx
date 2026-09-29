@@ -58,7 +58,7 @@ const About = () => {
             className="relative rounded-xl overflow-hidden h-[500px] transition-all duration-500 opacity-100 bg-cover bg-center"
             style={{
               backgroundImage:
-                "url('https://images.unsplash.com/photo-1459767129954-1b1c1f9b9ace?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80')",
+                "url('/assets/images/commercial_complex.jpg')",
             }}
           >
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 to-transparent"></div>

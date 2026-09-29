@@ -1,15 +1,11 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Building, Menu, X, LogIn } from "lucide-react";
-import { auth } from "../firebase/firebase"; 
-import gsap from "gsap";
+import { Menu, X, LogIn } from "lucide-react";
+import { auth } from "../firebase/firebase";
 
 const Navbar = ({ user }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const navRef = useRef(null);
-  const ulRef = useRef(null);
-  const modelOption = useRef(null);
   const location = useLocation();
 
   // Scroll effect for navbar background
@@ -22,66 +18,12 @@ const Navbar = ({ user }) => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // GSAP animation on mount
-  useEffect(() => {
-    const tl = gsap.timeline();
-    tl.to(navRef.current, {
-      y: 60,
-      opacity: 1,
-      duration: 0.1,
-      ease: "elastic.out(1,0.1)",
-    });
-
-    tl.to(ulRef.current.querySelectorAll("li"), {
-      y: 50,
-      opacity: 1,
-      stagger: 0.1,
-      duration: 0.2,
-      ease: "elastic.out(1,0.1)",
-    });
-  }, []);
-
-  // Mobile menu GSAP timeline
-  const modelTl = useRef(null);
-
-  useEffect(() => {
-    modelTl.current = gsap.timeline({ paused: true });
-
-    modelTl.current.to(modelOption.current, {
-      x: "-100%",
-      opacity: 1,
-      duration: 0.1,
-    });
-    modelTl.current.to(modelOption.current.querySelectorAll("#options"), {
-      x: "-100%",
-      opacity: 1,
-      duration: 0.1,
-    });
-    modelTl.current.to(modelOption.current.querySelectorAll("#options li"), {
-      x: "-100%",
-      opacity: 1,
-      duration: 0.1,
-      stagger: 0.1,
-      ease: "expoScale(0.5,7,none)",
-    });
-  }, []);
-
   // Close mobile menu on route change
   useEffect(() => {
     if (isOpen) {
       setIsOpen(false);
-      modelTl.current && modelTl.current.reverse();
     }
   }, [location]);
-
-  const handlePlay = () => {
-    modelTl.current && modelTl.current.play();
-  };
-
-  const handleReverse = () => {
-    modelTl.current && modelTl.current.reverse();
-    setIsOpen(false);
-  };
 
   const navLinks = [
     "Home",
@@ -93,49 +35,9 @@ const Navbar = ({ user }) => {
   ];
 
   const buttonStyles =
-    "text-white font-semibold py-2 px-4 rounded-md shadow-md";
+    "text-white font-semibold py-2 px-4 rounded-md shadow-md flex items-center justify-center gap-1 transition-colors";
 
-  return (
-    <nav
-      ref={navRef}
-      className={`fixed left-0 top-[-60px] w-full px-4  lg:px-[3%] md:p-2 p-2 md:min-h-[50px] lg:min-h-[60px] h-[45px] transition-all duration-300 flex justify-between items-center z-50 ${
-        isScrolled ? "bg-white shadow-md " : "bg-transparent "
-      }`}
-    >
-      {/* Logo */}
-      <div>
-        <a href="#" className="flex items-center gap-2 ">
-          <Building className="text-primary" size={40} />
-          <span className="md:text-4xl text-3xl font-bold text-primary">
-            Singha<span className="text-blue-900">Infra</span>
-          </span>
-        </a>
-      </div>
-
-      {/* Desktop Menu */}
-      <ul ref={ulRef} className="hidden lg:flex gap-6 font-semibold text-2xl">
-        {navLinks.map((item) => (
-          <li
-            key={item}
-            className="relative group px-3 py-1 opacity-0 rounded-md transition-transform duration-300 hover:scale-105"
-          >
-            <a
-              href={`#${item.toLowerCase()}`}
-              className="text-black no-underline transition-colors duration-300 relative top-[-50px]"
-            >
-              {item}
-            </a>
-            <span className="absolute left-0 bottom-[50px] w-0 h-[2px] bg-[#081104] transition-all duration-300 group-hover:w-full"></span>
-          </li>
-        ))}
-      </ul>
-
-      {/* Desktop Login/Logout */}
-      <div className="gap-3 hidden lg:flex">
-        {user ? (
-          <Link to="/login">
-   <button
-  onClick={() => {
+  const handleLogout = () => {
     const confirmed = window.confirm("Are you sure you want to log out?");
     if (confirmed) {
       auth
@@ -143,120 +45,140 @@ const Navbar = ({ user }) => {
         .then(() => console.log("User logged out successfully!"))
         .catch((error) => console.error("Error during logout:", error));
     }
-  }}
-  className={`${buttonStyles} bg-red-600 hover:bg-red-500`}
->
-  <div className="flex items-center gap-1">
-    <LogIn className="h-4 w-4" />
-    Logout
-  </div>
-</button>
+  };
 
-          </Link>
+  const isHomePage = location.pathname === "/";
+
+  return (
+    <nav
+      className={`fixed top-0 left-0 w-full px-4 lg:px-[3%] md:p-2 p-2 md:min-h-[50px] lg:min-h-[70px] h-[60px] transition-all duration-300 flex justify-between items-center z-50 ${
+        isScrolled ? "bg-white shadow-md text-black" : "bg-transparent text-black"
+      }`}
+    >
+      {/* Logo */}
+      <div className="z-50 relative">
+        <Link to="/" className="flex items-center gap-2">
+          <img src="/logo.png" alt="SinghaInfra Logo" className="h-12 md:h-16 object-contain" />
+        </Link>
+      </div>
+
+      {/* Desktop Menu */}
+      <ul className="hidden lg:flex gap-6 font-semibold text-lg items-center">
+        {navLinks.map((item) => (
+          <li key={item} className="relative group px-3 py-1">
+            {isHomePage ? (
+              <a
+                href={`#${item.toLowerCase()}`}
+                className="text-inherit no-underline transition-colors duration-300"
+              >
+                {item}
+              </a>
+            ) : (
+              <Link
+                to={`/#${item.toLowerCase()}`}
+                className="text-inherit no-underline transition-colors duration-300"
+              >
+                {item}
+              </Link>
+            )}
+            <span className="absolute left-0 bottom-0 w-0 h-[2px] bg-green-600 transition-all duration-300 group-hover:w-full"></span>
+          </li>
+        ))}
+      </ul>
+
+      {/* Desktop Login/Logout */}
+      <div className="hidden lg:flex gap-3">
+        {user ? (
+          <button
+            onClick={handleLogout}
+            className={`${buttonStyles} bg-red-600 hover:bg-red-500`}
+          >
+            <LogIn className="h-4 w-4" />
+            Logout
+          </button>
         ) : (
           <Link to="/login">
             <button className={`${buttonStyles} bg-green-600 hover:bg-green-500`}>
-              <div className="flex items-center gap-1">
-                <LogIn className="h-4 w-4" />
-                Login
-              </div>
+              <LogIn className="h-4 w-4" />
+              Login
             </button>
           </Link>
         )}
       </div>
 
       {/* Hamburger Icon */}
-      <div
-        className={`flex lg:hidden text-3xl cursor-pointer ${
-          isScrolled ? "text-black" : "text-white"
-        }`}
-      >
+      <div className="flex lg:hidden cursor-pointer z-50 relative">
         <button
-          className="text-foreground" 
-          aria-label="..."
-          onClick={() => {
-            setIsOpen(!isOpen);
-            handlePlay();
-          }}
+          className="text-inherit"
+          aria-label="Toggle Menu"
+          onClick={() => setIsOpen(!isOpen)}
         >
-          <Menu size={36}  />
+          {isOpen ? <X size={36} /> : <Menu size={36} />}
         </button>
       </div>
 
       {/* Mobile Menu */}
       <div
-        onClick={handleReverse}
-        ref={modelOption}
-        className="lg:hidden fixed top-0 left-[100%] h-screen w-screen bg-black/40 backdrop-blur-md z-40 flex"
+        className={`fixed top-0 right-0 h-screen w-full sm:w-2/3 bg-white text-black shadow-2xl transform transition-transform duration-300 ease-in-out z-40 ${
+          isOpen ? "translate-x-0" : "translate-x-full"
+        }`}
       >
-        <div
-          id="options"
-          className="absolute top-0 left-[100%] h-full w-2/3 bg-white px-6 py-6 flex flex-col justify-between z-50 transition-transform duration-300 ease-in-out transform"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <div>
-            <button
-              className="absolute top-5 right-6 text-black"
-              onClick={handleReverse}
-            >
-              <X size={42} />
-            </button>
-
-            <ul className="mt-16 flex flex-col gap-6 font-semibold text-black text-2xl">
-              {navLinks.map((item) => (
-                <li
-                  onClick={handleReverse}
-                  key={item}
-                  className="relative top-0 left-[100%] p-3 opacity-0 bg-gray-100 rounded-xl hover:bg-gray-200 transition"
-                >
+        <div className="flex flex-col h-full justify-center px-8">
+          <ul className="flex flex-col gap-6 font-semibold text-2xl mb-8">
+            {navLinks.map((item) => (
+              <li key={item}>
+                {isHomePage ? (
                   <a
                     href={`#${item.toLowerCase()}`}
-                    className="block no-underline transition-colors duration-200 hover:scale-105"
+                    onClick={() => setIsOpen(false)}
+                    className="block hover:text-green-600 transition-colors"
                   >
                     {item}
                   </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+                ) : (
+                  <Link
+                    to={`/#${item.toLowerCase()}`}
+                    onClick={() => setIsOpen(false)}
+                    className="block hover:text-green-600 transition-colors"
+                  >
+                    {item}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
 
-          <div className="gap-3 flex relative top-[-40px]">
+          <div className="flex flex-col gap-3">
             {user ? (
-              <Link to="/login" className="w-full">
-             <button
-  onClick={() => {
-    const confirmed = window.confirm("Are you sure you want to log out?");
-    if (confirmed) {
-      auth
-        .signOut()
-        .then(() => console.log("User logged out successfully!"))
-        .catch((error) => console.error("Error during logout:", error));
-    }
-  }}
-  className={`${buttonStyles} bg-red-600 hover:bg-red-500`}
->
-  <div className="flex items-center gap-1">
-    <LogIn className="h-4 w-4" />
-    Logout
-  </div>
-</button>
-
-              </Link>
+              <button
+                onClick={() => {
+                  handleLogout();
+                  setIsOpen(false);
+                }}
+                className={`${buttonStyles} bg-red-600 hover:bg-red-500 w-full`}
+              >
+                <LogIn className="h-4 w-4" />
+                Logout
+              </button>
             ) : (
-              <Link to="/login" className="w-full">
-                <button
-                  className={`${buttonStyles} bg-green-600 hover:bg-green-500 w-full`}
-                >
-                  <div className="flex items-center justify-center gap-1">
-                    <LogIn className="h-4 w-4" />
-                    Login
-                  </div>
+              <Link to="/login" onClick={() => setIsOpen(false)} className="w-full">
+                <button className={`${buttonStyles} bg-green-600 hover:bg-green-500 w-full`}>
+                  <LogIn className="h-4 w-4" />
+                  Login
                 </button>
               </Link>
             )}
           </div>
         </div>
       </div>
+      
+      {/* Mobile Overlay */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-30 lg:hidden transition-opacity"
+          onClick={() => setIsOpen(false)}
+        />
+      )}
     </nav>
   );
 };

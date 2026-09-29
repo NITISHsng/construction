@@ -12,15 +12,12 @@ const projects = [
     fullDescription:
       "A beautiful and spacious modern home located in Fulbari. Designed with smart living features, energy-efficient utilities, and aesthetic interiors perfect for families seeking comfort and class.",
     imageDetails: {
-      front:
-        "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=800&q=80",
-      left: "https://images.unsplash.com/photo-1496307653780-42ee777d4833?auto=format&fit=crop&w=800&q=80",
-      right:
-        "https://images.unsplash.com/photo-1459767129954-1b1c1f9b9ace?auto=format&fit=crop&w=800&q=80",
-      back: "https://images.unsplash.com/photo-1519337265831-281ec6cc8514?auto=format&fit=crop&w=800&q=80",
+      front: "/assets/images/modern_home.jpg",
+      left: "/assets/images/modern_home.jpg",
+      right: "/assets/images/modern_home.jpg",
+      back: "/assets/images/modern_home.jpg",
     },
-    image:
-      "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=800&q=80",
+    image: "/assets/images/modern_home.jpg",
   },
   {
     category: "commercial",
@@ -30,15 +27,12 @@ const projects = [
     fullDescription:
       "A modern commercial complex in the heart of Sevoke Road with state-of-the-art facilities, green building design, ample parking, and connectivity to all city hubs.",
     imageDetails: {
-      front:
-        "https://images.unsplash.com/photo-1496307653780-42ee777d4833?auto=format&fit=crop&w=800&q=80",
-      left: "https://images.unsplash.com/photo-1459767129954-1b1c1f9b9ace?auto=format&fit=crop&w=800&q=80",
-      right:
-        "https://images.unsplash.com/photo-1519337265831-281ec6cc8514?auto=format&fit=crop&w=800&q=80",
-      back: "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=800&q=80",
+      front: "/assets/images/commercial_complex.jpg",
+      left: "/assets/images/commercial_complex.jpg",
+      right: "/assets/images/commercial_complex.jpg",
+      back: "/assets/images/commercial_complex.jpg",
     },
-    image:
-      "https://images.unsplash.com/photo-1496307653780-42ee777d4833?auto=format&fit=crop&w=800&q=80",
+    image: "/assets/images/commercial_complex.jpg",
   },
   {
     category: "residential",
@@ -48,15 +42,12 @@ const projects = [
     fullDescription:
       "High-end renovation of a luxury apartment in Matigara. Features include smart home integration, imported marble finishes, and ambient lighting to reflect elegance.",
     imageDetails: {
-      front:
-        "https://images.unsplash.com/photo-1459767129954-1b1c1f9b9ace?auto=format&fit=crop&w=800&q=80",
-      left: "https://images.unsplash.com/photo-1496307653780-42ee777d4833?auto=format&fit=crop&w=800&q=80",
-      right:
-        "https://images.unsplash.com/photo-1519337265831-281ec6cc8514?auto=format&fit=crop&w=800&q=80",
-      back: "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=800&q=80",
+      front: "/assets/images/luxury_apartment.jpg",
+      left: "/assets/images/luxury_apartment.jpg",
+      right: "/assets/images/luxury_apartment.jpg",
+      back: "/assets/images/luxury_apartment.jpg",
     },
-    image:
-      "https://images.unsplash.com/photo-1459767129954-1b1c1f9b9ace?auto=format&fit=crop&w=800&q=80",
+    image: "/assets/images/luxury_apartment.jpg",
   },
   {
     category: "commercial",
@@ -66,15 +57,12 @@ const projects = [
     fullDescription:
       "A multi-level shopping center on Hill Cart Road featuring branded outlets, food courts, and entertainment zones with elegant architecture and greenery.",
     imageDetails: {
-      front:
-        "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=800&q=80",
-      left: "https://images.unsplash.com/photo-1496307653780-42ee777d4833?auto=format&fit=crop&w=800&q=80",
-      right:
-        "https://images.unsplash.com/photo-1459767129954-1b1c1f9b9ace?auto=format&fit=crop&w=800&q=80",
-      back: "https://images.unsplash.com/photo-1519337265831-281ec6cc8514?auto=format&fit=crop&w=800&q=80",
+      front: "/assets/images/city_mall.jpg",
+      left: "/assets/images/city_mall.jpg",
+      right: "/assets/images/city_mall.jpg",
+      back: "/assets/images/city_mall.jpg",
     },
-    image:
-      "https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=800&q=80",
+    image: "/assets/images/city_mall.jpg",
   },
   {
     category: "commercial",
@@ -84,15 +72,12 @@ const projects = [
     fullDescription:
       "A tech startup co-working space in Uttarayon with collaborative zones, green balconies, cafes, and event spaces for young entrepreneurs and IT companies.",
     imageDetails: {
-      front:
-        "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=800&q=80",
-      left: "https://images.unsplash.com/photo-1496307653780-42ee777d4833?auto=format&fit=crop&w=800&q=80",
-      right:
-        "https://images.unsplash.com/photo-1459767129954-1b1c1f9b9ace?auto=format&fit=crop&w=800&q=80",
-      back: "https://images.unsplash.com/photo-1519337265831-281ec6cc8514?auto=format&fit=crop&w=800&q=80",
+      front: "/assets/images/tech_coworking.jpg",
+      left: "/assets/images/tech_coworking.jpg",
+      right: "/assets/images/tech_coworking.jpg",
+      back: "/assets/images/tech_coworking.jpg",
     },
-    image:
-      "https://images.unsplash.com/photo-1519337265831-281ec6cc8514?auto=format&fit=crop&w=800&q=80",
+    image: "/assets/images/tech_coworking.jpg",
   },
   {
     category: "residential",
@@ -102,16 +87,12 @@ const projects = [
     fullDescription:
       "A luxurious villa community offering eco-friendly homes with private gardens, solar panels, and community amenities surrounded by scenic hills in Dagapur.",
     imageDetails: {
-      front:
-        "https://images.unsplash.com/photo-1523217582562-09d0def993a6?auto=format&fit=crop&w=800&q=80",
-      left: "https://images.unsplash.com/photo-1496307653780-42ee777d4833?auto=format&fit=crop&w=800&q=80",
-
-      right:
-        "https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=800&q=80",
-      back: "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=800&q=80",
+      front: "/assets/images/villa_community.jpg",
+      left: "/assets/images/villa_community.jpg",
+      right: "/assets/images/villa_community.jpg",
+      back: "/assets/images/villa_community.jpg",
     },
-    image:
-      "https://images.unsplash.com/photo-1523217582562-09d0def993a6?auto=format&fit=crop&w=800&q=80",
+    image: "/assets/images/villa_community.jpg",
   },
 ];
 

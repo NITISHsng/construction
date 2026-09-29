@@ -1,9 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useData } from "./DataContext";
-import * as THREE from "three";
-import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
+
 import { MapPin, User } from "lucide-react";
 import { Helmet } from "react-helmet-async";
 const ProjectDetails = () => {
@@ -11,11 +9,8 @@ const ProjectDetails = () => {
   const { title } = useParams();
   const decodedTitle = decodeURIComponent(title);
   const project = projects.find((p) => p.title === decodedTitle);
-  const mountRef = useRef(null);
   const [selectedImage, setSelectedImage] = useState(null);
   const [currentView, setCurrentView] = useState("front");
-  const [spinner, setSpinner] = useState(true);
-
   useEffect(() => {
     if (project?.images?.length > 0) {
       setSelectedImage({
@@ -26,71 +21,6 @@ const ProjectDetails = () => {
     }
   }, [project]);
 
-  useEffect(() => {
-    if (!mountRef.current || !project) return;
-
-    const mount = mountRef.current;
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xffffff);
-
-    const camera = new THREE.PerspectiveCamera(
-      75,
-      mount.clientWidth / mount.clientHeight,
-      0.1,
-      1000
-    );
-    camera.position.z = 5;
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(mount.clientWidth, mount.clientHeight);
-    mount.appendChild(renderer.domElement);
-
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
-    directionalLight.position.set(1, 1, 1);
-    scene.add(directionalLight);
-    scene.add(new THREE.AmbientLight(0x404040));
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.05;
-
-    const loader = new OBJLoader();
-    setSpinner(true); // Start loading
-
-    loader.load(
-      project.modelPath || "/model.obj",
-      (object) => {
-        object.scale.set(4, 4, 4);
-        object.position.set(0, 0, 0);
-        scene.add(object);
-        setSpinner(false); // Stop loading after success
-      },
-      undefined,
-      (error) => {
-        console.error("Error loading model:", error);
-        setSpinner(false); // Stop loading on error too
-      }
-    );
-
-    const animate = () => {
-      requestAnimationFrame(animate);
-      controls.update();
-      renderer.render(scene, camera);
-    };
-    animate();
-
-    const handleResize = () => {
-      camera.aspect = mount.clientWidth / mount.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(mount.clientWidth, mount.clientHeight);
-    };
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-      mount.removeChild(renderer.domElement);
-    };
-  }, [project]);
 
   if (!project) {
     return <div className="p-6 text-center text-red-500">Project not found.</div>;
@@ -135,10 +65,8 @@ const ProjectDetails = () => {
       </div>
 
       {/* Main Content */}
-      <div className=" mx-auto py-12 px-4 md:px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left Side */}
-          <div className="lg:col-span-2 space-y-12">
+      <div className="max-w-5xl mx-auto py-12 px-4 md:px-6">
+        <div className="space-y-12">
             {/* Image Gallery */}
             {selectedImage && (
               <div className="space-y-6">
@@ -235,32 +163,6 @@ const ProjectDetails = () => {
               </div>
             </div>
         
-          </div>
-
-          {/* Right Side - 3D Model */}
-          <div className="space-y-4">
-            <div>
-              <h2 className="text-2xl font-semibold mb-2">3D Model View</h2>
-              <p className="text-gray-500 mb-4">
-                Interact with the 3D model by clicking and dragging to rotate, scrolling to zoom.
-              </p>
-              <hr />
-            </div>
-
-            <div className="relative w-full h-[400px] rounded-lg overflow-hidden shadow-md">
-              {spinner && (
-                <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/70 backdrop-blur-sm">
-                  <span className="text-sm text-gray-600 animate-pulse">
-                    Loading 3D model...
-                  </span>
-                </div>
-              )}
-              Coming soon real 3D model
-              <div ref={mountRef} className="w-full h-full" />
-            </div>
-          </div>
-
-          
         </div>
       </div>
     </div>
