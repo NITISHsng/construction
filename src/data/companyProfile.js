@@ -75,15 +75,24 @@ export function normalizeImageUrl(rawUrl) {
 }
 
 /**
- * Parses a video URL (YouTube, Shorts, Vimeo, Google Drive, or direct MP4/WebM)
+ * Parses a video URL (YouTube, Shorts, Vimeo, Google Drive, Supabase Storage, or direct MP4/WebM)
  * and returns a normalized descriptor for rendering.
  */
-export function parseVideoUrl(rawUrl) {
+export function parseVideoUrl(rawUrl, mediaType = "") {
   if (!rawUrl || typeof rawUrl !== "string") {
     return { type: "link", embedUrl: "", originalUrl: "", platform: "Link" };
   }
 
   const url = rawUrl.trim();
+
+  if (mediaType === "video") {
+    return {
+      type: "video",
+      embedUrl: url,
+      originalUrl: url,
+      platform: "Uploaded Video",
+    };
+  }
 
   // YouTube standard, share, embed, or shorts
   const ytMatch = url.match(
@@ -120,13 +129,16 @@ export function parseVideoUrl(rawUrl) {
     };
   }
 
-  // Direct HTML5 video formats
-  if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url)) {
+  // Direct HTML5 video formats or Supabase Storage public video objects
+  if (
+    /\.(mp4|webm|ogg|mov|m4v|mkv)(\?.*)?$/i.test(url) ||
+    url.includes("/storage/v1/object/public/")
+  ) {
     return {
       type: "video",
       embedUrl: url,
       originalUrl: url,
-      platform: "Direct Video",
+      platform: "Uploaded Video",
     };
   }
 

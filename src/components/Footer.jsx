@@ -9,13 +9,13 @@ const Footer = () => {
           {/* Company Info */}
           <div>
             <div className="flex items-center gap-2 mb-6">
-              <img src="/logo.png" alt="SinghaInfra Logo" className="h-12 md:h-16 object-contain bg-white/10 rounded p-1" />
+              <img src="/logo.png" alt="SinghaInfra Logo" className="h-12 md:h-16 object-contain bg-white rounded p-1" />
             </div>
             <p className="text-gray-400 mb-6 text-xl md:2xl">
               Building excellence with integrity, quality, and innovative
               solutions since 2021.
             </p>
-            <div className="flex gap-4">
+            {/* <div className="flex gap-4">
               {[
                 { Icon: Facebook, href: "#" },
                 { Icon: Twitter, href: "#" },
@@ -32,7 +32,7 @@ const Footer = () => {
                   <Icon size={30} />
                 </a>
               ))}
-            </div>
+            </div> */}
           </div>
 
           {/* Services */}

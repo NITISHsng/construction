@@ -8,12 +8,14 @@ import {
 } from "firebase/firestore";
 import { toast } from "react-toastify";
 import {
+  AlertTriangle,
   Copy,
   Edit3,
   ExternalLink,
   Eye,
   Globe,
   Image as ImageIcon,
+  Loader2,
   Lock,
   MapPin,
   Plus,
@@ -21,6 +23,7 @@ import {
   Send,
   Star,
   Trash2,
+  Upload,
   Video,
   X,
 } from "lucide-react";
@@ -37,6 +40,12 @@ import {
   normalizeImageUrl,
   parseVideoUrl,
 } from "../../../data/companyProfile";
+import {
+  SUPABASE_BUCKET,
+  deleteMediaFromSupabase,
+  isSupabaseConfigured,
+  uploadMediaToSupabase,
+} from "../../../supabase/supabase";
 
 const EMPTY_FORM = {
   title: "",
@@ -62,7 +71,10 @@ export default function PortfolioManagement() {
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
 
-  // Media link input states
+  // Direct upload & link states
+  const [uploadingThumbnail, setUploadingThumbnail] = useState(false);
+  const [uploadingPhotos, setUploadingPhotos] = useState(false);
+  const [uploadingVideos, setUploadingVideos] = useState(false);
   const [photoLinkInput, setPhotoLinkInput] = useState("");
   const [videoLinkInput, setVideoLinkInput] = useState("");
   const [videoTitleInput, setVideoTitleInput] = useState("");
@@ -77,6 +89,7 @@ export default function PortfolioManagement() {
   const [projectClientPhone, setProjectClientPhone] = useState("");
 
   const profileUrl = `${getShareOrigin()}/profile`;
+  const supabaseReady = isSupabaseConfigured();
 
   const stats = useMemo(() => {
     const items = portfolio || [];
@@ -137,6 +150,153 @@ export default function PortfolioManagement() {
     setShowForm(true);
   };
 
+  const handleThumbnailUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file for the thumbnail.");
+      return;
+    }
+
+    setUploadingThumbnail(true);
+    try {
+      const uploaded = await uploadMediaToSupabase(file, "thumbnails");
+      setFormData((prev) => ({
+        ...prev,
+        coverImage: uploaded.publicUrl,
+      }));
+      toast.success("Thumbnail uploaded!");
+    } catch (error) {
+      console.error("Thumbnail upload error:", error);
+      toast.error(error.message || "Thumbnail upload failed.");
+    } finally {
+      setUploadingThumbnail(false);
+    }
+  };
+
+  const handleClearThumbnail = async () => {
+    const current = formData.coverImage;
+    setFormData((prev) => ({ ...prev, coverImage: "" }));
+    if (current && !formData.photos.includes(current)) {
+      await deleteMediaFromSupabase(current);
+    }
+  };
+
+  const handlePhotosUpload = async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (files.length === 0) return;
+
+    const imageFiles = files.filter((f) => f.type.startsWith("image/"));
+    if (imageFiles.length === 0) {
+      toast.error("Please select valid image files.");
+      return;
+    }
+
+    setUploadingPhotos(true);
+    try {
+      const uploadedUrls = [];
+      for (const file of imageFiles) {
+        const uploaded = await uploadMediaToSupabase(file, "photos");
+        uploadedUrls.push(uploaded.publicUrl);
+      }
+
+      setFormData((prev) => {
+        const nextPhotos = [...prev.photos, ...uploadedUrls];
+        return {
+          ...prev,
+          photos: nextPhotos,
+          coverImage: prev.coverImage || uploadedUrls[0] || "",
+        };
+      });
+      toast.success(
+        `${uploadedUrls.length} photo${uploadedUrls.length > 1 ? "s" : ""} uploaded!`
+      );
+    } catch (error) {
+      console.error("Photo upload error:", error);
+      toast.error(error.message || "Failed to upload photo(s).");
+    } finally {
+      setUploadingPhotos(false);
+    }
+  };
+
+  const handleRemovePhoto = async (urlToRemove) => {
+    setFormData((prev) => {
+      const nextPhotos = prev.photos.filter((u) => u !== urlToRemove);
+      return {
+        ...prev,
+        photos: nextPhotos,
+        coverImage:
+          prev.coverImage === urlToRemove
+            ? nextPhotos[0] || ""
+            : prev.coverImage,
+      };
+    });
+    await deleteMediaFromSupabase(urlToRemove);
+  };
+
+  const handleVideosUpload = async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (files.length === 0) return;
+
+    const videoFiles = files.filter((f) => f.type.startsWith("video/"));
+    if (videoFiles.length === 0) {
+      toast.error("Please select valid video files (MP4, WebM, MOV, etc.).");
+      return;
+    }
+
+    setUploadingVideos(true);
+    try {
+      const uploadedVideos = [];
+      for (let i = 0; i < videoFiles.length; i += 1) {
+        const file = videoFiles[i];
+        const uploaded = await uploadMediaToSupabase(file, "videos");
+        const cleanBaseName = file.name.replace(/\.[^/.]+$/, "");
+        const title =
+          videoFiles.length === 1 && videoTitleInput.trim()
+            ? videoTitleInput.trim()
+            : cleanBaseName || `Project Video ${formData.videos.length + i + 1}`;
+
+        uploadedVideos.push({
+          url: uploaded.publicUrl,
+          storagePath: uploaded.storagePath,
+          title,
+          mediaType: "video",
+        });
+      }
+
+      setFormData((prev) => ({
+        ...prev,
+        videos: [...prev.videos, ...uploadedVideos],
+      }));
+      setVideoTitleInput("");
+      toast.success(
+        `${uploadedVideos.length} video${
+          uploadedVideos.length > 1 ? "s" : ""
+        } uploaded!`
+      );
+    } catch (error) {
+      console.error("Video upload error:", error);
+      toast.error(error.message || "Failed to upload video(s).");
+    } finally {
+      setUploadingVideos(false);
+    }
+  };
+
+  const handleRemoveVideo = async (indexToRemove) => {
+    const target = formData.videos[indexToRemove];
+    setFormData((prev) => ({
+      ...prev,
+      videos: prev.videos.filter((_, idx) => idx !== indexToRemove),
+    }));
+    if (target) {
+      await deleteMediaFromSupabase(target.storagePath || target.url);
+    }
+  };
+
   const handleAddPhotoLink = () => {
     const cleaned = normalizeImageUrl(photoLinkInput);
     if (!cleaned) {
@@ -159,24 +319,13 @@ export default function PortfolioManagement() {
       };
     });
     setPhotoLinkInput("");
-  };
-
-  const handleRemovePhoto = (urlToRemove) => {
-    setFormData((prev) => {
-      const nextPhotos = prev.photos.filter((u) => u !== urlToRemove);
-      return {
-        ...prev,
-        photos: nextPhotos,
-        coverImage:
-          prev.coverImage === urlToRemove ? nextPhotos[0] || "" : prev.coverImage,
-      };
-    });
+    toast.success("Photo link added!");
   };
 
   const handleAddVideoLink = () => {
     const raw = videoLinkInput.trim();
     if (!raw) {
-      toast.warning("Please paste a video link.");
+      toast.warning("Please paste a video URL.");
       return;
     }
     if (!/^https?:\/\//i.test(raw)) {
@@ -195,17 +344,15 @@ export default function PortfolioManagement() {
     }));
     setVideoLinkInput("");
     setVideoTitleInput("");
-  };
-
-  const handleRemoveVideo = (indexToRemove) => {
-    setFormData((prev) => ({
-      ...prev,
-      videos: prev.videos.filter((_, idx) => idx !== indexToRemove),
-    }));
+    toast.success("Video link added!");
   };
 
   const handleSaveProject = async (e) => {
     e.preventDefault();
+    if (uploadingThumbnail || uploadingPhotos || uploadingVideos) {
+      toast.warning("Please wait for media uploads to finish before saving.");
+      return;
+    }
     if (!formData.title.trim() || !formData.description.trim()) {
       toast.error("Project Title and Description are required.");
       return;
@@ -309,6 +456,22 @@ export default function PortfolioManagement() {
 
     try {
       await deleteDoc(doc(db, "portfolio", item.id));
+
+      // Best-effort cleanup of uploaded Supabase media
+      const mediaToClean = [
+        item.coverImage,
+        ...(Array.isArray(item.photos) ? item.photos : []),
+        ...(Array.isArray(item.videos)
+          ? item.videos.map((v) => (typeof v === "string" ? v : v.storagePath || v.url))
+          : []),
+      ].filter(Boolean);
+
+      await Promise.all(
+        Array.from(new Set(mediaToClean)).map((media) =>
+          deleteMediaFromSupabase(media)
+        )
+      );
+
       setPortfolio((prev) => prev.filter((p) => p.id !== item.id));
       toast.success("Project deleted.");
     } catch (error) {
@@ -335,8 +498,8 @@ export default function PortfolioManagement() {
             Portfolio & Client Share
           </h1>
           <p className="text-gray-600 text-sm mt-1">
-            Add projects with photo/video links, set Public or Private, and
-            share directly with clients on WhatsApp.
+            Upload project thumbnails, photos, and videos directly via Supabase
+            Storage, set Public or Private, and share with clients on WhatsApp.
           </p>
         </div>
 
@@ -349,6 +512,25 @@ export default function PortfolioManagement() {
           Add Portfolio Project
         </button>
       </div>
+
+      {/* Supabase Setup Notice if env vars are empty */}
+      {!supabaseReady && (
+        <div className="bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl p-4 flex items-start gap-3">
+          <AlertTriangle size={22} className="text-amber-600 shrink-0 mt-0.5" />
+          <div className="text-sm space-y-1">
+            <p className="font-bold">
+              Supabase Storage Configuration Required for Direct Uploads
+            </p>
+            <p>
+              Add <code>VITE_SUPABASE_URL</code> and{" "}
+              <code>VITE_SUPABASE_ANON_KEY</code> in your <code>.env</code>{" "}
+              file, create a public bucket named{" "}
+              <code>{SUPABASE_BUCKET}</code> in Supabase Storage (with upload
+              &amp; public read policies), and restart the dev server.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Official Company Profile Share Banner */}
       <div className="bg-gradient-to-r from-[#191970] to-blue-800 text-white rounded-2xl p-6 shadow-md">
@@ -634,21 +816,43 @@ export default function PortfolioManagement() {
               onChange={(e) =>
                 setFormData((p) => ({ ...p, highlightsText: e.target.value }))
               }
-              placeholder={"RCC Earthquake-resistant structure\nPremium vitrified & marble flooring\nTurnkey electrical & plumbing"}
+              placeholder={
+                "RCC Earthquake-resistant structure\nPremium vitrified & marble flooring\nTurnkey electrical & plumbing"
+              }
               className="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm"
             />
           </div>
 
-          {/* Dedicated Project Thumbnail / Cover Image */}
+          {/* Thumbnail: Direct Upload OR Paste Link */}
           <div className="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
             <div className="flex items-center gap-2 font-semibold text-gray-800">
               <Star size={18} className="text-yellow-500" />
-              <span>Project Thumbnail (Cover Image Link)</span>
+              <span>Project Thumbnail (Upload File or Paste Link)</span>
             </div>
             <p className="text-xs text-gray-500">
-              Paste a direct image link or Google Drive image link for the main project thumbnail. (Optional — defaults to your first photo if left blank.)
+              Upload a thumbnail directly to Supabase Storage, or paste an image URL / Google Drive link.
             </p>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <label className="inline-flex items-center justify-center gap-2 bg-blue-700 hover:bg-blue-800 text-white font-semibold px-4 py-2.5 rounded-xl text-sm cursor-pointer transition shrink-0">
+                {uploadingThumbnail ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : (
+                  <Upload size={16} />
+                )}
+                {uploadingThumbnail
+                  ? "Uploading..."
+                  : formData.coverImage
+                  ? "Upload New"
+                  : "Upload Thumbnail"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={uploadingThumbnail}
+                  onChange={handleThumbnailUpload}
+                  className="hidden"
+                />
+              </label>
+
               <input
                 type="url"
                 value={formData.coverImage}
@@ -658,55 +862,83 @@ export default function PortfolioManagement() {
                     coverImage: normalizeImageUrl(e.target.value),
                   }))
                 }
-                placeholder="https://... (Project Thumbnail URL)"
-                className="flex-1 w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2 text-sm"
+                placeholder="Or paste Thumbnail Image URL (https://...)"
+                className="flex-1 bg-white border border-gray-300 rounded-xl px-3.5 py-2 text-sm"
               />
+
               {formData.coverImage && (
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-1.5 shrink-0">
                   <img
                     src={normalizeImageUrl(formData.coverImage)}
                     alt="Thumbnail preview"
-                    className="h-12 w-16 object-cover rounded-lg border border-slate-300 bg-white"
+                    className="h-10 w-14 object-cover rounded-lg"
                   />
                   <button
                     type="button"
-                    onClick={() =>
-                      setFormData((p) => ({ ...p, coverImage: "" }))
-                    }
-                    className="text-xs text-red-600 hover:text-red-800 font-semibold"
+                    onClick={handleClearThumbnail}
+                    className="text-xs text-red-600 hover:text-red-800 font-semibold px-2"
                   >
-                    Clear
+                    Remove
                   </button>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Photo Links Manager */}
+          {/* Photo Manager: Direct Upload OR Paste Link */}
           <div className="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
-            <div className="flex items-center gap-2 font-semibold text-gray-800">
-              <ImageIcon size={18} className="text-blue-700" />
-              <span>Photos by Link</span>
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2 font-semibold text-gray-800">
+                <ImageIcon size={18} className="text-blue-700" />
+                <span>Project Photos (Upload Files or Add by Link)</span>
+              </div>
+              <span className="text-xs text-gray-500">
+                JPG, PNG, WebP or Image / Google Drive URL
+              </span>
             </div>
-            <p className="text-xs text-gray-500">
-              Paste direct image URLs or Google Drive share links. Click the star
-              on any photo to set it as the Cover Image.
-            </p>
+
+            <label className="flex flex-col items-center justify-center border-2 border-dashed border-blue-300 bg-white hover:bg-blue-50/40 rounded-xl p-4 cursor-pointer transition text-center">
+              {uploadingPhotos ? (
+                <div className="flex items-center gap-2 text-blue-700 font-semibold text-sm">
+                  <Loader2 size={18} className="animate-spin" />
+                  Uploading photo(s) to Supabase...
+                </div>
+              ) : (
+                <>
+                  <Upload size={22} className="text-blue-700 mb-1" />
+                  <p className="text-sm font-semibold text-gray-800">
+                    Click to upload photos directly from your device
+                  </p>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    Multiple photos supported
+                  </p>
+                </>
+              )}
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                disabled={uploadingPhotos}
+                onChange={handlePhotosUpload}
+                className="hidden"
+              />
+            </label>
+
             <div className="flex flex-col sm:flex-row gap-2">
               <input
                 type="url"
                 value={photoLinkInput}
                 onChange={(e) => setPhotoLinkInput(e.target.value)}
-                placeholder="https://... (Image URL or Google Drive link)"
+                placeholder="Or paste Photo Link (https://... or Google Drive image link)"
                 className="flex-1 bg-white border border-gray-300 rounded-xl px-3.5 py-2 text-sm"
               />
               <button
                 type="button"
                 onClick={handleAddPhotoLink}
-                className="inline-flex items-center justify-center gap-1.5 bg-blue-700 hover:bg-blue-800 text-white font-semibold px-4 py-2 rounded-xl text-sm"
+                className="inline-flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white font-semibold px-4 py-2 rounded-xl text-sm shrink-0"
               >
                 <Plus size={16} />
-                Add Photo
+                Add Photo Link
               </button>
             </div>
 
@@ -735,7 +967,7 @@ export default function PortfolioManagement() {
                           className={`inline-flex items-center gap-1 font-medium ${
                             isCover ? "text-yellow-600" : "text-gray-500"
                           }`}
-                          title="Set as cover image"
+                          title="Set as thumbnail image"
                         >
                           <Star
                             size={13}
@@ -759,17 +991,19 @@ export default function PortfolioManagement() {
             )}
           </div>
 
-          {/* Video Links Manager */}
+          {/* Video Manager: Direct Upload OR Paste Link */}
           <div className="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
-            <div className="flex items-center gap-2 font-semibold text-gray-800">
-              <Video size={18} className="text-blue-700" />
-              <span>Videos by Link</span>
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2 font-semibold text-gray-800">
+                <Video size={18} className="text-blue-700" />
+                <span>Project Videos (Upload Files or Add by Link)</span>
+              </div>
+              <span className="text-xs text-gray-500">
+                Upload MP4/WebM/MOV or paste YouTube, Vimeo, Google Drive links
+              </span>
             </div>
-            <p className="text-xs text-gray-500">
-              Supports YouTube, YouTube Shorts, Vimeo, Google Drive video links,
-              or direct .mp4 links.
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
               <input
                 type="text"
                 value={videoTitleInput}
@@ -781,48 +1015,83 @@ export default function PortfolioManagement() {
                 type="url"
                 value={videoLinkInput}
                 onChange={(e) => setVideoLinkInput(e.target.value)}
-                placeholder="https://youtube.com/... or video URL"
+                placeholder="Or paste Video Link (YouTube, Drive, MP4)"
                 className="bg-white border border-gray-300 rounded-xl px-3.5 py-2 text-sm"
               />
-              <button
-                type="button"
-                onClick={handleAddVideoLink}
-                className="inline-flex items-center justify-center gap-1.5 bg-blue-700 hover:bg-blue-800 text-white font-semibold px-4 py-2 rounded-xl text-sm"
-              >
-                <Plus size={16} />
-                Add Video
-              </button>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={handleAddVideoLink}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white font-semibold px-3 py-2 rounded-xl text-sm"
+                >
+                  <Plus size={15} />
+                  Add Link
+                </button>
+                <label className="flex-1 inline-flex items-center justify-center gap-1.5 bg-blue-700 hover:bg-blue-800 text-white font-semibold px-3 py-2 rounded-xl text-sm cursor-pointer transition">
+                  {uploadingVideos ? (
+                    <Loader2 size={15} className="animate-spin" />
+                  ) : (
+                    <Upload size={15} />
+                  )}
+                  {uploadingVideos ? "Uploading..." : "Upload File"}
+                  <input
+                    type="file"
+                    accept="video/*"
+                    multiple
+                    disabled={uploadingVideos}
+                    onChange={handleVideosUpload}
+                    className="hidden"
+                  />
+                </label>
+              </div>
             </div>
 
             {formData.videos.length > 0 && (
-              <div className="space-y-2 pt-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
                 {formData.videos.map((vid, idx) => {
                   const rawUrl = typeof vid === "string" ? vid : vid.url;
-                  const parsed = parseVideoUrl(rawUrl);
+                  const parsed = parseVideoUrl(
+                    rawUrl,
+                    typeof vid === "object" ? vid.mediaType || "" : ""
+                  );
                   return (
                     <div
                       key={rawUrl + idx}
-                      className="flex items-center justify-between gap-3 bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"
+                      className="bg-white border border-slate-200 rounded-xl overflow-hidden"
                     >
-                      <div className="min-w-0">
-                        <p className="font-semibold text-gray-800 truncate">
-                          {vid.title || `Video ${idx + 1}`}{" "}
-                          <span className="text-xs font-normal text-blue-700 ml-1">
-                            ({parsed.platform})
-                          </span>
-                        </p>
-                        <p className="text-xs text-gray-500 truncate">
-                          {rawUrl}
-                        </p>
+                      {parsed.type === "video" ? (
+                        <video
+                          src={parsed.embedUrl}
+                          controls
+                          className="w-full h-40 bg-black object-contain"
+                        />
+                      ) : parsed.type === "iframe" ? (
+                        <iframe
+                          src={parsed.embedUrl}
+                          title={vid.title || `Video ${idx + 1}`}
+                          className="w-full h-40 border-0 bg-black"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        />
+                      ) : null}
+                      <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-gray-800 truncate">
+                            {vid.title || `Video ${idx + 1}`}
+                          </p>
+                          <p className="text-xs text-blue-700">
+                            {parsed.platform}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveVideo(idx)}
+                          className="text-red-600 hover:text-red-800 p-1"
+                          title="Remove video"
+                        >
+                          <Trash2 size={16} />
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveVideo(idx)}
-                        className="text-red-600 hover:text-red-800 p-1"
-                        title="Remove video"
-                      >
-                        <Trash2 size={16} />
-                      </button>
                     </div>
                   );
                 })}
@@ -833,7 +1102,9 @@ export default function PortfolioManagement() {
           <div className="flex flex-wrap gap-3 pt-2">
             <button
               type="submit"
-              disabled={saving}
+              disabled={
+                saving || uploadingThumbnail || uploadingPhotos || uploadingVideos
+              }
               className="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-6 py-2.5 rounded-xl shadow transition disabled:opacity-50"
             >
               {saving
@@ -899,7 +1170,7 @@ export default function PortfolioManagement() {
           </p>
           <p className="text-sm text-gray-500">
             Click &ldquo;Add Portfolio Project&rdquo; to create your first
-            client-shareable project with photo and video links.
+            client-shareable project with direct photo and video uploads.
           </p>
         </div>
       ) : (

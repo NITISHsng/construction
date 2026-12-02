@@ -4,12 +4,18 @@ import { db } from '../../../firebase/firebase';
 import { doc, deleteDoc } from "firebase/firestore";
 import { addDoc, collection, updateDoc } from 'firebase/firestore';
 import { toast } from 'react-toastify';
+import { Loader2, Upload } from 'lucide-react';
 import { normalizeImageUrl } from '../../../data/companyProfile';
+import {
+  deleteMediaFromSupabase,
+  uploadMediaToSupabase,
+} from '../../../supabase/supabase';
 export default function ConstructionProjectManagement() {
   const { project, setProject } = useData();
 
   const [addProjectSection, setAddProjectSection] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState('All');
+  const [uploadingThumbnail, setUploadingThumbnail] = useState(false);
   const [formData, setFormData] = useState({
     owner: '',
     type: '',
@@ -38,7 +44,32 @@ export default function ConstructionProjectManagement() {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
+  const handleThumbnailUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please select a valid image file.');
+      return;
+    }
+
+    setUploadingThumbnail(true);
+    try {
+      const uploaded = await uploadMediaToSupabase(file, 'project-thumbnails');
+      setFormData((prev) => ({ ...prev, thumbnail: uploaded.publicUrl }));
+      toast.success('Thumbnail uploaded!');
+    } catch (error) {
+      console.error('Thumbnail upload error:', error);
+      toast.error(error.message || 'Thumbnail upload failed.');
+    } finally {
+      setUploadingThumbnail(false);
+    }
+  };
   const handleAddProject = async () => {
+    if (uploadingThumbnail) {
+      toast.warning('Please wait for the thumbnail upload to finish.');
+      return;
+    }
     if (!formData.name || !formData.owner || !formData.type || !formData.status) {
      toast.error('Please fill in all required fields.');
       return;
@@ -155,21 +186,53 @@ export default function ConstructionProjectManagement() {
               type="date"
               className="border border-gray-300 p-3 rounded-md w-full"
             />
-            <div className="md:col-span-2 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+            <div className="md:col-span-2 flex flex-col sm:flex-row sm:items-center gap-3 border border-gray-200 rounded-md p-3 bg-gray-50">
+              <label className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-md text-sm cursor-pointer shrink-0">
+                {uploadingThumbnail ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : (
+                  <Upload size={16} />
+                )}
+                {uploadingThumbnail
+                  ? 'Uploading Thumbnail...'
+                  : formData.thumbnail
+                  ? 'Upload New'
+                  : 'Upload Thumbnail'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={uploadingThumbnail}
+                  onChange={handleThumbnailUpload}
+                  className="hidden"
+                />
+              </label>
               <input
                 name="thumbnail"
                 type="url"
                 value={formData.thumbnail}
                 onChange={handleInputChange}
-                placeholder="Project Thumbnail Image URL (optional)"
-                className="border border-gray-300 p-3 rounded-md w-full"
+                placeholder="Or paste Thumbnail Image URL (https://...)"
+                className="border border-gray-300 bg-white p-2.5 rounded-md w-full text-sm"
               />
               {formData.thumbnail && (
-                <img
-                  src={normalizeImageUrl(formData.thumbnail)}
-                  alt="Thumbnail preview"
-                  className="h-12 w-16 object-cover rounded-md border border-gray-300 shrink-0"
-                />
+                <div className="flex items-center gap-2 shrink-0">
+                  <img
+                    src={normalizeImageUrl(formData.thumbnail)}
+                    alt="Thumbnail preview"
+                    className="h-12 w-16 object-cover rounded-md border border-gray-300 shrink-0"
+                  />
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const prevUrl = formData.thumbnail;
+                      setFormData((prev) => ({ ...prev, thumbnail: '' }));
+                      await deleteMediaFromSupabase(prevUrl);
+                    }}
+                    className="text-xs text-red-600 font-semibold hover:text-red-800"
+                  >
+                    Remove
+                  </button>
+                </div>
               )}
             </div>
           </div>

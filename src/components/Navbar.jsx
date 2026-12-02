@@ -52,7 +52,9 @@ const Navbar = ({ user }) => {
   return (
     <nav
       className={`fixed top-0 left-0 w-full px-4 lg:px-[3%] md:p-2 p-2 md:min-h-[50px] lg:min-h-[70px] h-[60px] transition-all duration-300 flex justify-between items-center z-50 ${
-        isScrolled ? "bg-white shadow-md text-black" : "bg-transparent text-black"
+        isScrolled || !isHomePage
+          ? "bg-white/95 backdrop-blur-md shadow-md text-black"
+          : "bg-transparent text-black"
       }`}
     >
       {/* Logo */}

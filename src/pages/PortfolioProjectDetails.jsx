@@ -120,9 +120,10 @@ const PortfolioProjectDetails = () => {
         const rawUrl = typeof v === "string" ? v : v.url;
         const title =
           typeof v === "object" && v.title ? v.title : `Project Video ${idx + 1}`;
+        const mediaType = typeof v === "object" ? v.mediaType || "" : "";
         return {
           title,
-          ...parseVideoUrl(rawUrl),
+          ...parseVideoUrl(rawUrl, mediaType),
         };
       });
   }, [project]);
@@ -273,7 +274,7 @@ const PortfolioProjectDetails = () => {
 
       <Navbar user={user} />
 
-      <main className="min-h-screen bg-slate-50 pt-20 pb-16">
+      <main className="min-h-screen bg-slate-50 pt-[60px] pb-24 sm:pb-16 overflow-x-hidden">
         {/* Hero */}
         <section className="relative bg-slate-900 text-white overflow-hidden">
           <img
@@ -283,10 +284,10 @@ const PortfolioProjectDetails = () => {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/70 to-slate-900/40" />
 
-          <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-12 md:py-16">
+          <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 md:py-16">
             <Link
               to="/profile"
-              className="inline-flex items-center gap-1.5 text-sm text-blue-200 hover:text-white mb-6"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-blue-200 hover:text-white mb-4 sm:mb-6"
             >
               <ArrowLeft size={16} />
               Back to {COMPANY_PROFILE.companyName} Portfolio
@@ -294,43 +295,43 @@ const PortfolioProjectDetails = () => {
 
             <div className="flex flex-wrap items-center gap-2 mb-3">
               {project.category && (
-                <span className="bg-white/15 backdrop-blur px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide">
+                <span className="bg-white/15 backdrop-blur px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wide">
                   {project.category}
                 </span>
               )}
               {project.status && (
-                <span className="bg-blue-600 px-3 py-1 rounded-full text-xs font-semibold">
+                <span className="bg-blue-600 px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold">
                   {project.status}
                 </span>
               )}
               {project.visibility === "private" && (
-                <span className="bg-amber-400 text-slate-950 px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1">
+                <span className="bg-amber-400 text-slate-950 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold inline-flex items-center gap-1">
                   <Lock size={12} />
                   Private Client Preview
                 </span>
               )}
             </div>
 
-            <h1 className="text-3xl md:text-5xl font-bold leading-tight max-w-3xl">
+            <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold leading-tight max-w-3xl">
               {project.title}
             </h1>
 
             {project.location && (
-              <p className="mt-3 text-blue-100 inline-flex items-center gap-1.5 text-sm md:text-base">
-                <MapPin size={17} className="text-yellow-400" />
-                {project.location}
+              <p className="mt-2.5 sm:mt-3 text-blue-100 inline-flex items-center gap-1.5 text-xs sm:text-sm md:text-base">
+                <MapPin size={16} className="text-yellow-400 shrink-0" />
+                <span>{project.location}</span>
               </p>
             )}
 
             {/* Quick Share & Inquiry Buttons */}
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-5 sm:mt-6 grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 sm:gap-3">
               <a
                 href={`https://wa.me/${COMPANY_PROFILE.whatsappNumber}?text=${encodeURIComponent(
                   `Hello ${COMPANY_PROFILE.companyName}, I saw the project "${project.title}" and would like to know more.`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white font-semibold px-5 py-2.5 rounded-xl shadow transition text-sm"
+                className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-white font-semibold px-5 py-2.5 rounded-xl shadow transition text-sm"
               >
                 <FaWhatsapp className="text-lg" />
                 Inquire on WhatsApp
@@ -339,15 +340,15 @@ const PortfolioProjectDetails = () => {
                 href={buildProjectWhatsAppUrl(project, shareUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-white text-slate-900 hover:bg-slate-100 font-semibold px-5 py-2.5 rounded-xl shadow transition text-sm"
+                className="inline-flex items-center justify-center gap-2 bg-white text-slate-900 hover:bg-slate-100 font-semibold px-4 sm:px-5 py-2.5 rounded-xl shadow transition text-xs sm:text-sm"
               >
-                <FaWhatsapp className="text-lg text-green-600" />
+                <FaWhatsapp className="text-base sm:text-lg text-green-600" />
                 Share Project
               </a>
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white font-semibold px-4 py-2.5 rounded-xl border border-white/25 transition text-sm"
+                className="inline-flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 text-white font-semibold px-4 py-2.5 rounded-xl border border-white/25 transition text-xs sm:text-sm"
               >
                 <Copy size={15} />
                 Copy Link
@@ -356,56 +357,56 @@ const PortfolioProjectDetails = () => {
           </div>
         </section>
 
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-10 space-y-12">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 mt-6 sm:mt-10 space-y-6 sm:space-y-12">
           {/* Key Project Metadata Cards */}
-          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <section className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             {project.location && (
-              <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex items-center gap-3">
-                <div className="p-2.5 rounded-lg bg-blue-50 text-blue-700">
-                  <MapPin size={20} />
+              <div className="bg-white rounded-xl p-3 sm:p-4 border border-slate-200 shadow-sm flex items-center gap-2.5 sm:gap-3">
+                <div className="p-2 sm:p-2.5 rounded-lg bg-blue-50 text-blue-700 shrink-0">
+                  <MapPin size={18} />
                 </div>
-                <div>
-                  <p className="text-xs text-gray-500">Location</p>
-                  <p className="font-semibold text-gray-900 text-sm">
+                <div className="min-w-0">
+                  <p className="text-[11px] sm:text-xs text-gray-500">Location</p>
+                  <p className="font-semibold text-gray-900 text-xs sm:text-sm truncate">
                     {project.location}
                   </p>
                 </div>
               </div>
             )}
             {project.area && (
-              <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex items-center gap-3">
-                <div className="p-2.5 rounded-lg bg-blue-50 text-blue-700">
-                  <Ruler size={20} />
+              <div className="bg-white rounded-xl p-3 sm:p-4 border border-slate-200 shadow-sm flex items-center gap-2.5 sm:gap-3">
+                <div className="p-2 sm:p-2.5 rounded-lg bg-blue-50 text-blue-700 shrink-0">
+                  <Ruler size={18} />
                 </div>
-                <div>
-                  <p className="text-xs text-gray-500">Built-up Area</p>
-                  <p className="font-semibold text-gray-900 text-sm">
+                <div className="min-w-0">
+                  <p className="text-[11px] sm:text-xs text-gray-500">Built-up Area</p>
+                  <p className="font-semibold text-gray-900 text-xs sm:text-sm truncate">
                     {project.area}
                   </p>
                 </div>
               </div>
             )}
             {project.completionYear && (
-              <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex items-center gap-3">
-                <div className="p-2.5 rounded-lg bg-blue-50 text-blue-700">
-                  <Calendar size={20} />
+              <div className="bg-white rounded-xl p-3 sm:p-4 border border-slate-200 shadow-sm flex items-center gap-2.5 sm:gap-3">
+                <div className="p-2 sm:p-2.5 rounded-lg bg-blue-50 text-blue-700 shrink-0">
+                  <Calendar size={18} />
                 </div>
-                <div>
-                  <p className="text-xs text-gray-500">Year</p>
-                  <p className="font-semibold text-gray-900 text-sm">
+                <div className="min-w-0">
+                  <p className="text-[11px] sm:text-xs text-gray-500">Year</p>
+                  <p className="font-semibold text-gray-900 text-xs sm:text-sm truncate">
                     {project.completionYear}
                   </p>
                 </div>
               </div>
             )}
             {project.clientName && (
-              <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex items-center gap-3">
-                <div className="p-2.5 rounded-lg bg-blue-50 text-blue-700">
-                  <User size={20} />
+              <div className="bg-white rounded-xl p-3 sm:p-4 border border-slate-200 shadow-sm flex items-center gap-2.5 sm:gap-3">
+                <div className="p-2 sm:p-2.5 rounded-lg bg-blue-50 text-blue-700 shrink-0">
+                  <User size={18} />
                 </div>
-                <div>
-                  <p className="text-xs text-gray-500">Client</p>
-                  <p className="font-semibold text-gray-900 text-sm">
+                <div className="min-w-0">
+                  <p className="text-[11px] sm:text-xs text-gray-500">Client</p>
+                  <p className="font-semibold text-gray-900 text-xs sm:text-sm truncate">
                     {project.clientName}
                   </p>
                 </div>
@@ -415,17 +416,17 @@ const PortfolioProjectDetails = () => {
 
           {/* Project Photo Gallery */}
           {photos.length > 0 && (
-            <section className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <section className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-3 sm:space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-bold text-gray-900">
+                <h2 className="text-lg sm:text-2xl font-bold text-gray-900">
                   Project Photos ({photos.length})
                 </h2>
                 <button
                   type="button"
                   onClick={() => setLightboxOpen(true)}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 hover:text-blue-900"
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-blue-700 hover:text-blue-900"
                 >
-                  <Maximize2 size={16} />
+                  <Maximize2 size={15} />
                   Full Screen
                 </button>
               </div>
@@ -449,10 +450,10 @@ const PortfolioProjectDetails = () => {
                           (prev) => (prev - 1 + photos.length) % photos.length
                         );
                       }}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/75 text-white p-2 rounded-full"
+                      className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 bg-black/55 hover:bg-black/75 text-white p-1.5 sm:p-2 rounded-full"
                       aria-label="Previous photo"
                     >
-                      <ChevronLeft size={20} />
+                      <ChevronLeft size={18} />
                     </button>
                     <button
                       type="button"
@@ -460,23 +461,23 @@ const PortfolioProjectDetails = () => {
                         e.stopPropagation();
                         setActivePhotoIdx((prev) => (prev + 1) % photos.length);
                       }}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/75 text-white p-2 rounded-full"
+                      className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 bg-black/55 hover:bg-black/75 text-white p-1.5 sm:p-2 rounded-full"
                       aria-label="Next photo"
                     >
-                      <ChevronRight size={20} />
+                      <ChevronRight size={18} />
                     </button>
                   </>
                 )}
               </div>
 
               {photos.length > 1 && (
-                <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-3">
+                <div className="flex sm:grid sm:grid-cols-5 md:grid-cols-6 gap-2.5 sm:gap-3 overflow-x-auto pb-1 scrollbar-hide">
                   {photos.map((src, index) => (
                     <button
                       type="button"
                       key={src + index}
                       onClick={() => setActivePhotoIdx(index)}
-                      className={`aspect-square rounded-lg overflow-hidden border-2 transition ${
+                      className={`w-20 h-20 sm:w-auto sm:h-auto shrink-0 aspect-square rounded-lg overflow-hidden border-2 transition ${
                         activePhotoIdx === index
                           ? "border-blue-600 ring-2 ring-blue-200"
                           : "border-transparent opacity-80 hover:opacity-100"
@@ -496,13 +497,13 @@ const PortfolioProjectDetails = () => {
 
           {/* Project Videos */}
           {videos.length > 0 && (
-            <section className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
-              <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                <Video className="text-blue-700" size={24} />
+            <section className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-4 sm:space-y-5">
+              <h2 className="text-lg sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
+                <Video className="text-blue-700 shrink-0" size={22} />
                 Project Walkthrough Videos ({videos.length})
               </h2>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                 {videos.map((vid, idx) => (
                   <div
                     key={vid.originalUrl + idx}
@@ -558,12 +559,12 @@ const PortfolioProjectDetails = () => {
           )}
 
           {/* Description & Highlights */}
-          <section className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-slate-200 space-y-6">
+          <section className="bg-white rounded-2xl p-4 sm:p-6 md:p-8 shadow-sm border border-slate-200 space-y-5 sm:space-y-6">
             <div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-3">
+              <h2 className="text-lg sm:text-2xl font-bold text-gray-900 mb-2.5 sm:mb-3">
                 About This Project
               </h2>
-              <p className="text-gray-700 leading-relaxed whitespace-pre-line">
+              <p className="text-sm sm:text-base text-gray-700 leading-relaxed whitespace-pre-line">
                 {project.description}
               </p>
             </div>
@@ -593,10 +594,10 @@ const PortfolioProjectDetails = () => {
                 </div>
               )}
 
-            <div className="pt-4 border-t border-slate-200 flex flex-wrap gap-3">
+            <div className="pt-4 border-t border-slate-200 grid grid-cols-1 sm:flex sm:flex-wrap gap-2.5 sm:gap-3">
               <a
                 href={`tel:${COMPANY_PROFILE.phoneHref}`}
-                className="inline-flex items-center gap-2 bg-[#191970] hover:bg-blue-800 text-white font-semibold px-5 py-2.5 rounded-xl transition text-sm"
+                className="inline-flex items-center justify-center gap-2 bg-[#191970] hover:bg-blue-800 text-white font-semibold px-5 py-2.5 rounded-xl transition text-sm"
               >
                 <Phone size={16} />
                 Call {COMPANY_PROFILE.phoneDisplay}
@@ -607,7 +608,7 @@ const PortfolioProjectDetails = () => {
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white font-semibold px-5 py-2.5 rounded-xl transition text-sm"
+                className="inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-semibold px-5 py-2.5 rounded-xl transition text-sm"
               >
                 <FaWhatsapp className="text-lg" />
                 Request Estimate on WhatsApp
@@ -675,6 +676,30 @@ const PortfolioProjectDetails = () => {
           )}
         </div>
       )}
+
+      {/* Sticky Mobile Action Bar */}
+      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2.5 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
+        <div className="grid grid-cols-2 gap-2.5">
+          <a
+            href={`tel:${COMPANY_PROFILE.phoneHref}`}
+            className="inline-flex items-center justify-center gap-1.5 bg-[#191970] text-white text-xs font-semibold py-2.5 px-3 rounded-xl"
+          >
+            <Phone size={14} />
+            Call Now
+          </a>
+          <a
+            href={`https://wa.me/${COMPANY_PROFILE.whatsappNumber}?text=${encodeURIComponent(
+              `Hello ${COMPANY_PROFILE.companyName}, I saw "${project.title}" and want an estimate.`
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 bg-green-600 text-white text-xs font-semibold py-2.5 px-3 rounded-xl"
+          >
+            <FaWhatsapp className="text-sm" />
+            WhatsApp Inquiry
+          </a>
+        </div>
+      </div>
 
       <Footer />
     </>
