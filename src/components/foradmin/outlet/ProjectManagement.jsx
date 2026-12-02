@@ -4,6 +4,7 @@ import { db } from '../../../firebase/firebase';
 import { doc, deleteDoc } from "firebase/firestore";
 import { addDoc, collection, updateDoc } from 'firebase/firestore';
 import { toast } from 'react-toastify';
+import { normalizeImageUrl } from '../../../data/companyProfile';
 export default function ConstructionProjectManagement() {
   const { project, setProject } = useData();
 
@@ -17,6 +18,7 @@ export default function ConstructionProjectManagement() {
     manager: '',
     startDate: '',
     endDate: '',
+    thumbnail: '',
   });
 
 
@@ -44,6 +46,7 @@ export default function ConstructionProjectManagement() {
   
     const newProject = {
       ...formData,
+      thumbnail: normalizeImageUrl(formData.thumbnail),
       createdAt: new Date().toISOString(),
     };
   
@@ -66,6 +69,7 @@ export default function ConstructionProjectManagement() {
         manager: '',
         startDate: '',
         endDate: '',
+        thumbnail: '',
         timestamp: new Date(),
       });
   
@@ -151,6 +155,23 @@ export default function ConstructionProjectManagement() {
               type="date"
               className="border border-gray-300 p-3 rounded-md w-full"
             />
+            <div className="md:col-span-2 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+              <input
+                name="thumbnail"
+                type="url"
+                value={formData.thumbnail}
+                onChange={handleInputChange}
+                placeholder="Project Thumbnail Image URL (optional)"
+                className="border border-gray-300 p-3 rounded-md w-full"
+              />
+              {formData.thumbnail && (
+                <img
+                  src={normalizeImageUrl(formData.thumbnail)}
+                  alt="Thumbnail preview"
+                  className="h-12 w-16 object-cover rounded-md border border-gray-300 shrink-0"
+                />
+              )}
+            </div>
           </div>
           <button
             onClick={handleAddProject}
@@ -192,7 +213,14 @@ export default function ConstructionProjectManagement() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredProjects.map((project) => (
-          <div key={project.id} className="bg-white rounded-2xl p-4 pb-0 shadow-md">
+          <div key={project.id} className="bg-white rounded-2xl p-4 pb-0 shadow-md overflow-hidden">
+            {project.thumbnail && (
+              <img
+                src={normalizeImageUrl(project.thumbnail)}
+                alt={project.name}
+                className="w-full h-40 object-cover rounded-xl mb-3"
+              />
+            )}
             <h2 className="text-xl font-semibold mb-2">{project.name}</h2>
             <p><span className="font-medium">Type:</span> {project.type}</p>
             <p><span className="font-medium">Owner:</span> {project.owner}</p>

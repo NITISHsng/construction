@@ -34,21 +34,48 @@ export default function AppSidebar() {
     <aside className={`bg-white border-r border-gray-200 h-screen transition-all duration-300 flex flex-col ${collapsed ? "w-16" : "w-64"}`}>
       {/* Top Logo/Header */}
       <div className="p-4 flex items-center justify-between border-b border-gray-200">
-        {!collapsed && (
-          <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-blue-600 rounded flex items-center justify-center">
-              <span className="text-white font-bold">WI</span>
+        {!collapsed ? (
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/logo.png"
+              alt="SinghaInfra Logo"
+              className="h-9 w-9 object-contain rounded-lg border border-gray-200 bg-white p-0.5"
+            />
+            <div>
+              <h1 className="font-bold text-lg text-blue-900 leading-tight">
+                SinghaInfra
+              </h1>
+              <p className="text-[11px] text-gray-500 leading-none">
+                Admin Panel
+              </p>
             </div>
-            <h1 className="font-bold text-xl text-blue-600">Singhainfra</h1>
           </div>
+        ) : (
+          <img
+            src="/logo.png"
+            alt="SinghaInfra Logo"
+            className="h-8 w-8 object-contain rounded mx-auto"
+          />
         )}
         <button
           onClick={toggleSidebar}
-          className={`p-2 rounded hover:bg-gray-100 ${collapsed ? "mx-auto" : "ml-auto"}`}
+          className={`p-2 rounded hover:bg-gray-100 ${collapsed ? "hidden" : "ml-auto"}`}
+          aria-label="Toggle sidebar"
         >
           {collapsed ? <Menu size={20} /> : <X size={20} />}
         </button>
       </div>
+      {collapsed && (
+        <div className="py-2 flex justify-center border-b border-gray-100">
+          <button
+            onClick={toggleSidebar}
+            className="p-2 rounded hover:bg-gray-100"
+            aria-label="Expand sidebar"
+          >
+            <Menu size={20} />
+          </button>
+        </div>
+      )}
 
       {/* Navigation Items */}
       <nav className="flex-1 py-4 space-y-1 px-2">

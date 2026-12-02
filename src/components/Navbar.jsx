@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, LogIn } from "lucide-react";
+import { Menu, X, LogIn, Briefcase } from "lucide-react";
 import { auth } from "../firebase/firebase";
 
 const Navbar = ({ user }) => {
@@ -84,19 +84,17 @@ const Navbar = ({ user }) => {
             <span className="absolute left-0 bottom-0 w-0 h-[2px] bg-green-600 transition-all duration-300 group-hover:w-full"></span>
           </li>
         ))}
-        <li className="relative group px-3 py-1">
-          <Link
-            to="/profile"
-            className="text-inherit no-underline transition-colors duration-300"
-          >
-            Profile & Portfolio
-          </Link>
-          <span className="absolute left-0 bottom-0 w-0 h-[2px] bg-green-600 transition-all duration-300 group-hover:w-full"></span>
-        </li>
       </ul>
 
-      {/* Desktop Login/Logout */}
-      <div className="hidden lg:flex gap-3">
+      {/* Desktop Right Actions: Profile & Portfolio + Login/Logout */}
+      <div className="hidden lg:flex items-center gap-3">
+        <Link
+          to="/profile"
+          className={`${buttonStyles} bg-[#191970] hover:bg-blue-800`}
+        >
+          <Briefcase className="h-4 w-4" />
+          Profile & Portfolio
+        </Link>
         {user ? (
           <button
             onClick={handleLogout}
@@ -155,18 +153,19 @@ const Navbar = ({ user }) => {
                 )}
               </li>
             ))}
-            <li>
-              <Link
-                to="/profile"
-                onClick={() => setIsOpen(false)}
-                className="block hover:text-green-600 transition-colors"
-              >
-                Profile & Portfolio
-              </Link>
-            </li>
           </ul>
 
           <div className="flex flex-col gap-3">
+            <Link
+              to="/profile"
+              onClick={() => setIsOpen(false)}
+              className="w-full"
+            >
+              <button className={`${buttonStyles} bg-[#191970] hover:bg-blue-800 w-full`}>
+                <Briefcase className="h-4 w-4" />
+                Profile & Portfolio
+              </button>
+            </Link>
             {user ? (
               <button
                 onClick={() => {

@@ -232,7 +232,8 @@ export default function PortfolioManagement() {
       description: formData.description.trim(),
       highlights,
       visibility: formData.visibility,
-      coverImage: formData.coverImage || formData.photos[0] || "",
+      coverImage:
+        normalizeImageUrl(formData.coverImage) || formData.photos[0] || "",
       photos: formData.photos,
       videos: formData.videos,
       shareToken: existingItem?.shareToken || generateShareToken(),
@@ -636,6 +637,49 @@ export default function PortfolioManagement() {
               placeholder={"RCC Earthquake-resistant structure\nPremium vitrified & marble flooring\nTurnkey electrical & plumbing"}
               className="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm"
             />
+          </div>
+
+          {/* Dedicated Project Thumbnail / Cover Image */}
+          <div className="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
+            <div className="flex items-center gap-2 font-semibold text-gray-800">
+              <Star size={18} className="text-yellow-500" />
+              <span>Project Thumbnail (Cover Image Link)</span>
+            </div>
+            <p className="text-xs text-gray-500">
+              Paste a direct image link or Google Drive image link for the main project thumbnail. (Optional — defaults to your first photo if left blank.)
+            </p>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+              <input
+                type="url"
+                value={formData.coverImage}
+                onChange={(e) =>
+                  setFormData((p) => ({
+                    ...p,
+                    coverImage: normalizeImageUrl(e.target.value),
+                  }))
+                }
+                placeholder="https://... (Project Thumbnail URL)"
+                className="flex-1 w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2 text-sm"
+              />
+              {formData.coverImage && (
+                <div className="flex items-center gap-2 shrink-0">
+                  <img
+                    src={normalizeImageUrl(formData.coverImage)}
+                    alt="Thumbnail preview"
+                    className="h-12 w-16 object-cover rounded-lg border border-slate-300 bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFormData((p) => ({ ...p, coverImage: "" }))
+                    }
+                    className="text-xs text-red-600 hover:text-red-800 font-semibold"
+                  >
+                    Clear
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Photo Links Manager */}
