@@ -84,6 +84,15 @@ const Navbar = ({ user }) => {
             <span className="absolute left-0 bottom-0 w-0 h-[2px] bg-green-600 transition-all duration-300 group-hover:w-full"></span>
           </li>
         ))}
+        <li className="relative group px-3 py-1">
+          <Link
+            to="/profile"
+            className="text-inherit no-underline transition-colors duration-300"
+          >
+            Profile & Portfolio
+          </Link>
+          <span className="absolute left-0 bottom-0 w-0 h-[2px] bg-green-600 transition-all duration-300 group-hover:w-full"></span>
+        </li>
       </ul>
 
       {/* Desktop Login/Logout */}
@@ -146,6 +155,15 @@ const Navbar = ({ user }) => {
                 )}
               </li>
             ))}
+            <li>
+              <Link
+                to="/profile"
+                onClick={() => setIsOpen(false)}
+                className="block hover:text-green-600 transition-colors"
+              >
+                Profile & Portfolio
+              </Link>
+            </li>
           </ul>
 
           <div className="flex flex-col gap-3">

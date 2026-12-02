@@ -12,6 +12,7 @@ import ProjectManagement from './components/foradmin/outlet/ProjectManagement';
 import ContactMessages from './components/foradmin/outlet/ContactMessages';
 import ServiceManagement from './components/foradmin/outlet/ServiceManagement';
 import QueryManagement from './components/foradmin/outlet/QueryManagement';
+import PortfolioManagement from './components/foradmin/outlet/PortfolioManagement';
 //admin layout
 import RequireAdmin from './components/foradmin/RequireAdmin';
 // Public pages
@@ -20,6 +21,8 @@ import Login from "./pages/Login";
 import MoreAbout from './pages/MoreAbout';
 import AdminPage from './pages/AdminPage';
 import DataBase from './components/foradmin/DataBase';
+import CompanyProfilePortfolio from './pages/CompanyProfilePortfolio';
+import PortfolioProjectDetails from './pages/PortfolioProjectDetails';
 import { Helmet } from 'react-helmet-async';
 
 const Layout = () => {
@@ -58,6 +61,9 @@ const App = () => {
           <Route path="/about" element={<MoreAbout />} />
           <Route path="/database" element={<DataBase />} />
           <Route path="/project/:title" element={<ProjectDetails />} />
+          <Route path="/profile" element={<CompanyProfilePortfolio />} />
+          <Route path="/portfolio" element={<CompanyProfilePortfolio />} />
+          <Route path="/portfolio/project/:id" element={<PortfolioProjectDetails />} />
 
           {/* Admin layout & nested routes */}
           <Route
@@ -69,6 +75,7 @@ const App = () => {
             }
           >
             <Route index element={<AdminDashboard />} />
+            <Route path="portfolio" element={<PortfolioManagement />} />
             <Route path="usermanagement" element={<UserManagement />} />
             <Route path="queries" element={<QueryManagement />} />
             <Route path="contacts" element={<ContactMessages />} />

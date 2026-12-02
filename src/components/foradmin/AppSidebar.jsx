@@ -3,7 +3,7 @@ import { NavLink } from 'react-router-dom';
 import {
   Users, MessageSquare, Mail, FolderOpen, Briefcase, Star,
   Users2, BarChart2, Activity, Download, Bell, Home,
-  Menu, X, LogOut
+  Menu, X, LogOut, Share2
 } from 'lucide-react';
 
 const navItemClass = (isActive, collapsed) =>
@@ -53,6 +53,7 @@ export default function AppSidebar() {
       {/* Navigation Items */}
       <nav className="flex-1 py-4 space-y-1 px-2">
         <NavItem to="/admin/" icon={Home} label="Dashboard" collapsed={collapsed} />
+        <NavItem to="/admin/portfolio" icon={Share2} label="Portfolio & Share" collapsed={collapsed} />
         <NavItem to="/admin/projects" icon={FolderOpen} label="Project Management" collapsed={collapsed} />
         <NavItem to="/admin/usermanagement" icon={Users} label="User Management" collapsed={collapsed} />
         <NavItem to="/admin/queries" icon={MessageSquare} label="Query Management" collapsed={collapsed} />

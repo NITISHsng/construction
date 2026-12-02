@@ -9,20 +9,24 @@ const Footer = () => {
           {/* Company Info */}
           <div>
             <div className="flex items-center gap-2 mb-6">
-              <Building className=" text-yellow-500" size={40} />
-              <span className="  font-bold text-primary">
-                Singha<span className="text-blue-900">Infra</span>
-              </span>
+              <img src="/logo.png" alt="SinghaInfra Logo" className="h-12 md:h-16 object-contain bg-white/10 rounded p-1" />
             </div>
             <p className="text-gray-400 mb-6 text-xl md:2xl">
               Building excellence with integrity, quality, and innovative
               solutions since 2021.
             </p>
             <div className="flex gap-4">
-              {[Facebook, Twitter, Instagram, Linkedin].map((Icon, index) => (
+              {[
+                { Icon: Facebook, href: "#" },
+                { Icon: Twitter, href: "#" },
+                { Icon: Instagram, href: "https://www.instagram.com/singhainfrastructure120300?utm_source=ig_web_button_share_sheet&stkn=ZDNlZDc0MzIxNw==" },
+                { Icon: Linkedin, href: "#" }
+              ].map(({ Icon, href }, index) => (
                 <a
                   key={index}
-                  href="#"
+                  href={href}
+                  target={href !== "#" ? "_blank" : undefined}
+                  rel={href !== "#" ? "noopener noreferrer" : undefined}
                   className="bg-gray-700 p-2 rounded-full hover:bg-yellow-500 hover:text-black transition-colors"
                 >
                   <Icon size={30} />

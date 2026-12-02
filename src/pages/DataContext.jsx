@@ -102,6 +102,8 @@ export const DataProvider = ({ children }) => {
   const [comments, setComments] = useState([]);
   const [project, setProject] = useState([]);
   const [users, setUsers] = useState([]);
+  const [portfolio, setPortfolio] = useState([]);
+  const [portfolioLoading, setPortfolioLoading] = useState(true);
 
   // ✅ Fetch queries
   useEffect(() => {
@@ -168,6 +170,31 @@ export const DataProvider = ({ children }) => {
     fetchProjects();
   }, []);
 
+  // ✅ Fetch portfolio items for dynamic profile & WhatsApp sharing
+  useEffect(() => {
+    const fetchPortfolio = async () => {
+      try {
+        const snapshot = await getDocs(collection(db, "portfolio"));
+        const fetchedPortfolio = snapshot.docs
+          .map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+          }))
+          .sort((a, b) => {
+            const dateA = new Date(a.createdAt || 0).getTime();
+            const dateB = new Date(b.createdAt || 0).getTime();
+            return dateB - dateA;
+          });
+        setPortfolio(fetchedPortfolio);
+      } catch (error) {
+        console.error("Error fetching portfolio:", error);
+      } finally {
+        setPortfolioLoading(false);
+      }
+    };
+    fetchPortfolio();
+  }, []);
+
   return (
     <DataContext.Provider
       value={{
@@ -182,6 +209,9 @@ export const DataProvider = ({ children }) => {
         users,
         setUsers,
         projects,
+        portfolio,
+        setPortfolio,
+        portfolioLoading,
       }}
     >
       {children}
